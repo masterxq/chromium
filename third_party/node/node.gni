@@ -45,7 +45,6 @@ template("node") {
       if (!defined(deps)) {
         deps = []
       }
-      deps += [ "//third_party/node:check_version" ]
     }
   }
 }
