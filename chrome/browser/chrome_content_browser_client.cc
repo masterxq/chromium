@@ -6198,21 +6198,6 @@ ChromeContentBrowserClient::CreateURLLoaderThrottles(
     result.push_back(std::move(signin_throttle));
   }
 
-  if (base::FeatureList::IsEnabled(
-          net::features::kEnablePrivateVerificationTokens) &&
-      request.is_outermost_main_frame) {
-    if (auto* pvt_service =
-            PrivateVerificationTokensServiceFactory::GetForProfile(profile)) {
-      auto url_loader_factory = profile->GetDefaultStoragePartition()
-                                    ->GetURLLoaderFactoryForBrowserProcess();
-      if (auto pvt_throttle =
-              PrivateVerificationTokensURLLoaderThrottle::Create(
-                  pvt_service, profile->GetWeakPtr(),
-                  std::move(url_loader_factory))) {
-        result.push_back(std::move(pvt_throttle));
-      }
-    }
-  }
 
   if (auto contextual_tasks_throttle =
           contextual_tasks::ContextualTasksURLLoaderThrottle::MaybeCreate(

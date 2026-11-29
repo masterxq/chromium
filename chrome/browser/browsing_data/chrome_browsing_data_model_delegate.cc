@@ -127,15 +127,6 @@ void ChromeBrowsingDataModelDelegate::GetAllDataKeys(
 
   GetAllMediaDeviceSaltDataKeys(concurrent.CreateCallback(), {});
 
-  if (base::FeatureList::IsEnabled(
-          net::features::kEnablePrivateVerificationTokens)) {
-    if (auto* pvt_service =
-            PrivateVerificationTokensServiceFactory::GetForProfile(profile_)) {
-      pvt_service->GetTokenIssuers(
-          base::BindOnce(&PrivateVerificationTokenBrowsingDataToDelegateEntries)
-              .Then(concurrent.CreateCallback()));
-    }
-  }
 
   // TODO(crbug.com/40205603): Implement data retrieval for remaining data
   // types.
@@ -180,20 +171,6 @@ void ChromeBrowsingDataModelDelegate::RemoveDataKey(
   }
 #endif  // !BUILDFLAG(IS_ANDROID)
 
-  if (base::FeatureList::IsEnabled(
-          net::features::kEnablePrivateVerificationTokens) &&
-      storage_types.Has(static_cast<BrowsingDataModel::StorageType>(
-          StorageType::kPrivateVerificationTokens))) {
-    if (const url::Origin* origin = std::get_if<url::Origin>(&data_key)) {
-      if (auto* pvt_service =
-              PrivateVerificationTokensServiceFactory::GetForProfile(
-                  profile_)) {
-        pvt_service->DeleteTokens(base::Time(), base::Time::Max(),
-                                  concurrent.CreateClosure(),
-                                  std::vector<url::Origin>{*origin});
-      }
-    }
-  }
 
   std::move(concurrent).Done(std::move(callback));
 }

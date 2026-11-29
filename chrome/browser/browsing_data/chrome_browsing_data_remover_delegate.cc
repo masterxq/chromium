@@ -726,29 +726,6 @@ void ChromeBrowsingDataRemoverDelegate::RemoveEmbedderData(
 #endif  // BUILDFLAG(IS_CHROMEOS)
   }
 
-  //////////////////////////////////////////////////////////////////////////////
-  // DATA_TYPE_PRIVATE_VERIFICATION_TOKENS
-  if (remove_mask & constants::DATA_TYPE_PRIVATE_VERIFICATION_TOKENS) {
-    if (base::FeatureList::IsEnabled(
-            net::features::kEnablePrivateVerificationTokens)) {
-      if (auto* pvt_service =
-              PrivateVerificationTokensServiceFactory::GetForProfile(
-                  profile_)) {
-        auto done_closure = CreateTaskCompletionClosure(
-            TracingDataType::kPrivateVerificationTokens);
-
-        if (filter_builder->MatchesAllOriginsAndDomains()) {
-          pvt_service->DeleteTokens(delete_begin_, delete_end_,
-                                    std::move(done_closure),
-                                    /*issuers=*/std::nullopt);
-        } else {
-          pvt_service->DeleteTokensByFilter(
-              delete_begin_, delete_end_,
-              filter_builder->BuildStorageKeyFilter(), std::move(done_closure));
-        }
-      }
-    }
-  }
 
   //////////////////////////////////////////////////////////////////////////////
   // DATA_TYPE_CONTENT_SETTINGS

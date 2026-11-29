@@ -25,32 +25,6 @@ namespace component_updater {
 
 void RegisterPrivateVerificationTokensComponentIfEnabled(
     ComponentUpdateService* cus) {
-  if (!base::FeatureList::IsEnabled(
-          net::features::kEnablePrivateVerificationTokens)) {
-    return;
-  }
-
-  auto installer = base::MakeRefCounted<ComponentInstaller>(
-      std::make_unique<PrivateVerificationTokensInstallerPolicy>(
-          base::BindRepeating(
-              [](scoped_refptr<private_verification_tokens::
-                                   PrivateVerificationTokensIssuerConfig>
-                     issuer_config) {
-                PrivateVerificationTokensServiceFactory::SetGlobalIssuerConfig(
-                    issuer_config);
-                if (g_browser_process && g_browser_process->profile_manager()) {
-                  for (Profile* profile : g_browser_process->profile_manager()
-                                              ->GetLoadedProfiles()) {
-                    if (PrivateVerificationTokensService* service =
-                            PrivateVerificationTokensServiceFactory::
-                                GetForProfileIfExists(profile)) {
-                      service->SetIssuerConfig(issuer_config);
-                    }
-                  }
-                }
-              })));
-
-  installer->Register(cus, base::OnceClosure());
 }
 
 }  // namespace component_updater
