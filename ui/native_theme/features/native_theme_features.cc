@@ -17,7 +17,8 @@ constexpr base::FeatureParam<ScrollbarMode>::Option kScrollbarModeOptions[] = {
 };
 
 #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_CHROMEOS) || \
-    BUILDFLAG(IS_FUCHSIA) || BUILDFLAG(IS_IOS) || BUILDFLAG(IS_MAC)
+    BUILDFLAG(IS_FUCHSIA) || BUILDFLAG(IS_IOS) || BUILDFLAG(IS_MAC) || \
+    BUILDFLAG(IS_LINUX)
 constexpr base::FeatureState kOverlayScrollbarFeatureState =
     base::FEATURE_ENABLED_BY_DEFAULT;
 #else
@@ -34,13 +35,19 @@ constexpr base::FeatureState kOverlayScrollbarFeatureState =
 //
 // On mobile (Android / iOS), scrollbars are always overlay regardless.
 //
-// Enabled defaults to mode/device. The OS value for mode/device comes from:
+// Enabled defaults to mode/device, on Linux to mode/overlay. The OS value for
+// mode/device comes from:
 // - AccessibilityController::always_show_scrollbar() on ChromeOS
 // - OsSettingsProvider::PrefersOverlayScrollbars() (subclass overrides) on
 //   other platforms
 BASE_FEATURE(kOverlayScrollbar, kOverlayScrollbarFeatureState);
+#if BUILDFLAG(IS_LINUX)
+constexpr ScrollbarMode kDefaultScrollbarMode = ScrollbarMode::kOverlay;
+#else
+constexpr ScrollbarMode kDefaultScrollbarMode = ScrollbarMode::kDevice;
+#endif
 constinit const base::FeatureParam<ScrollbarMode> kScrollbarMode{
-    &kOverlayScrollbar, "mode", ScrollbarMode::kDevice, &kScrollbarModeOptions};
+    &kOverlayScrollbar, "mode", kDefaultScrollbarMode, &kScrollbarModeOptions};
 
 // Disable to keep scrollbars visible forever once shown, and immediately
 // update scrollbar states instead of animating. This is used to ensure
