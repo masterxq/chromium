@@ -586,25 +586,6 @@ bool WebBundleURLLoaderFactory::HasError() const {
 
 void WebBundleURLLoaderFactory::SetBundleStream(
     mojo::ScopedDataPipeConsumerHandle body) {
-  if (HasError())
-    return;
-  mojo::PendingRemote<web_package::mojom::BundleDataSource> data_source;
-  source_ = std::make_unique<BundleDataSource>(
-      data_source.InitWithNewPipeAndPassReceiver(), std::move(body),
-      std::move(web_bundle_memory_quota_consumer_),
-      base::BindOnce(&WebBundleURLLoaderFactory::OnMemoryQuotaExceeded,
-                     weak_ptr_factory_.GetWeakPtr()),
-      base::BindOnce(&WebBundleURLLoaderFactory::OnDataCompleted,
-                     weak_ptr_factory_.GetWeakPtr()));
-
-  mojo::MakeSelfOwnedReceiver(std::make_unique<web_package::WebBundleParser>(
-                                  std::move(data_source), bundle_url_),
-                              parser_.BindNewPipeAndPassReceiver());
-
-  parser_->ParseMetadata(
-      /*offset=*/std::nullopt,
-      base::BindOnce(&WebBundleURLLoaderFactory::OnMetadataParsed,
-                     weak_ptr_factory_.GetWeakPtr()));
 }
 
 mojo::PendingRemote<mojom::URLLoaderClient>

@@ -63,9 +63,6 @@ void DataDecoderService::BindXmlParser(
 void DataDecoderService::BindWebBundleParserFactory(
     mojo::PendingReceiver<web_package::mojom::WebBundleParserFactory>
         receiver) {
-  mojo::MakeSelfOwnedReceiver(
-      std::make_unique<web_package::WebBundleParserFactory>(),
-      std::move(receiver));
 }
 
 void DataDecoderService::BindGzipper(

@@ -45,19 +45,6 @@ void IsolatedWebAppResponseReaderFactory::CreateResponseReader(
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   DCHECK(!web_bundle_id.is_for_proxy_mode());
 
-  auto create_reader = base::BindOnce(
-      &SignedWebBundleReader::Create, web_bundle_path,
-      IwaOrigin(web_bundle_id).origin().GetURL(), verify_signatures,
-      base::BindOnce(&IsolatedWebAppResponseReaderFactory::OnReaderCreated,
-                     weak_ptr_factory_.GetWeakPtr(), web_bundle_path,
-                     web_bundle_id, std::move(callback)));
-
-  if (auto* provider = IwaClient::GetInstance()->GetRuntimeDataProvider()) {
-    provider->OnBestEffortRuntimeDataReady().Post(FROM_HERE,
-                                                  std::move(create_reader));
-  } else {
-    std::move(create_reader).Run();
-  }
 }
 
 void IsolatedWebAppResponseReaderFactory::OnReaderCreated(

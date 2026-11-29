@@ -79,16 +79,7 @@ void ReadSignedWebBundleIdInsecurely(
     const base::FilePath& path,
     base::OnceCallback<void(base::expected<web_package::SignedWebBundleId,
                                            std::string>)> callback) {
-  UnsecureSignedWebBundleIdReader::GetWebBundleId(
-      path,
-      base::BindOnce([](base::expected<web_package::SignedWebBundleId,
-                                       UnusableSwbnFileError> result) {
-        return result.transform_error([](const UnusableSwbnFileError& error) {
-          return "Failed to read the integrity block of the "
-                 "signed web bundle: " +
-                 error.message();
-        });
-      }).Then(std::move(callback)));
+    std::move(callback);
 }
 
 void ValidateSignedWebBundleSignatures(
@@ -96,20 +87,6 @@ void ValidateSignedWebBundleSignatures(
     const base::FilePath& path,
     const web_package::SignedWebBundleId& expected_web_bundle_id,
     base::OnceCallback<void(IntegrityBlockResult)> callback) {
-  auto create_reader = base::BindOnce(
-      &SignedWebBundleReader::Create, path,
-      IwaOrigin(expected_web_bundle_id).origin().GetURL(),
-      /*verify_signatures=*/true,
-      base::BindOnce(&OnTrustAndSignaturesOfBundleChecked,
-                     browser_context->GetWeakPtr(), expected_web_bundle_id,
-                     std::move(callback)));
-
-  if (auto* provider = IwaClient::GetInstance()->GetRuntimeDataProvider()) {
-    provider->OnBestEffortRuntimeDataReady().Post(FROM_HERE,
-                                                  std::move(create_reader));
-  } else {
-    std::move(create_reader).Run();
-  }
 }
 
 void CloseBundle(content::BrowserContext* browser_context,

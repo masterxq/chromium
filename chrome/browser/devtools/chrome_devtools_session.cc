@@ -78,11 +78,6 @@ ChromeDevToolsSession::ChromeDevToolsSession(
       cast_handler_ = std::make_unique<CastHandler>(
           agent_host->GetWebContents(), dispatcher());
     }
-    if (IsDomainAvailableToUntrustedClient<StorageHandler>() ||
-        channel->GetClient()->IsTrusted()) {
-      storage_handler_ = std::make_unique<StorageHandler>(
-          agent_host->GetWebContents(), dispatcher());
-    }
   }
   if (agent_host->GetWebContents() &&
       (agent_host->GetType() == content::DevToolsAgentHost::kTypePage ||
