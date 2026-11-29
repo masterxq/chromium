@@ -645,7 +645,7 @@ foreach(_target_type,
 
       if (use_libcxx_modules) {
         # Add a dependency needed for Clang modules builds.
-        deps += [ "//buildtools/third_party/libc++:all_modules" ]
+        deps += [ ]
       }
 
       # Consumed by the unsafe-buffers plugin during compile.
@@ -789,7 +789,7 @@ foreach(_target_type,
 
       if (use_libcxx_modules) {
         # Add a dependency needed for Clang modules builds.
-        deps += [ "//buildtools/third_party/libc++:all_modules" ]
+        deps += [ ]
       }
 
       # On Android, write shared library output file to metadata. We will use
