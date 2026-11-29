@@ -34,7 +34,7 @@ void ProfileLaunchObserver::AddLaunched(Profile* profile) {
 
 // static
 bool ProfileLaunchObserver::HasBeenLaunchedAndBrowserOpen(
-    const Profile* profile) {
+    Profile* profile) {
   return GetInstance()->HasBeenLaunchedAndBrowserOpenInternal(profile);
 }
 
@@ -71,7 +71,7 @@ void ProfileLaunchObserver::OnProfileWillBeDestroyed(Profile* profile) {
 }
 
 bool ProfileLaunchObserver::HasBeenLaunchedAndBrowserOpenInternal(
-    const Profile* profile) const {
+    Profile* profile) const {
   return opened_profiles_.contains(profile) &&
          launched_profiles_.contains(profile);
 }

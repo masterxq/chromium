@@ -51,11 +51,11 @@ class ProfileLaunchObserver : public ProfileObserver,
   static bool activated_profile();
 
   // Only for HasPendingUncleanExit().
-  static bool HasBeenLaunchedAndBrowserOpen(const Profile* profile);
+  static bool HasBeenLaunchedAndBrowserOpen(Profile* profile);
 
   // Returns true if `profile` has been launched by
   // StartupBrowserCreator::LaunchBrowser() and has at least one open window.
-  bool HasBeenLaunchedAndBrowserOpenInternal(const Profile* profile) const;
+  bool HasBeenLaunchedAndBrowserOpenInternal(Profile* profile) const;
   void AddLaunchedInternal(Profile* profile);
   void Clear();
   bool activated_profile_internal();
