@@ -589,6 +589,7 @@ config("compiler") {
   if (is_clang) {
     # Flags for diagnostics.
     cflags += [ "-fcolor-diagnostics" ]
+    cflags_cc += [ "-Wno-gcc-install-dir-libstdcxx" ]
     if (!is_wasm) {
       if (!is_win) {
       } else {
