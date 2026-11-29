@@ -504,39 +504,6 @@ bool GlicSkillsClientSession::Require1PSkillRefresh() {
 
 void GlicSkillsClientSession::UpdateSkillPreviews(
     std::optional<tabs::TabInterface*> updated_tab) {
-  if (!skills::SkillsServiceFactory::IsSkillsEnabledForProfile(
-          manager_->profile())) {
-    return;
-  }
-  if (!client_) {
-    return;
-  }
-  auto* active_tab = manager_->active_tab_tracker().GetActiveTab();
-  if (!active_tab ||
-      !manager_->instance().GetSharingManager()->IsTabShared(active_tab)) {
-    client_->NotifyContextualSkillPreviewsChanged({});
-    contextual_skill_previews_.clear();
-    return;
-  }
-  if (updated_tab && active_tab != *updated_tab) {
-    return;
-  }
-  auto* observer = skills::SkillsUpdateObserver::From(active_tab);
-  if (!observer) {
-    return;
-  }
-  auto new_skill_previews = observer->GetContextualSkillPreviews();
-
-  if (mojo::Equals(contextual_skill_previews_, new_skill_previews)) {
-    return;
-  }
-  contextual_skill_previews_ = std::move(new_skill_previews);
-
-  std::vector<mojom::SkillPreviewPtr> skill_previews;
-  for (const auto& preview : contextual_skill_previews_) {
-    skill_previews.push_back(preview.Clone());
-  }
-  client_->NotifyContextualSkillPreviewsChanged(std::move(skill_previews));
 }
 
 void GlicSkillsClientSession::NotifyContextualSkillsChanged(

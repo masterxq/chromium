@@ -67,15 +67,6 @@ SpeechRecognitionClientBrowserInterface::
   if (speech::SodaInstaller::GetInstance()) {
     soda_installer_observation_.Observe(speech::SodaInstaller::GetInstance());
   }
-#if !BUILDFLAG(IS_CHROMEOS)
-  if (base::FeatureList::IsEnabled(
-          media::kLiveCaptionSpeechRecognitionSmallExpertModel) &&
-      g_browser_process &&
-      g_browser_process->speech_recognition_small_expert_model_installer()) {
-    speech_recognition_small_expert_model_installer_observation_.Observe(
-        g_browser_process->speech_recognition_small_expert_model_installer());
-  }
-#endif
   MaybeTriggerModelInstall();
 }
 
@@ -162,24 +153,6 @@ void SpeechRecognitionClientBrowserInterface::MaybeTriggerModelInstall() {
 #if !BUILDFLAG(IS_CHROMEOS)
   if (base::FeatureList::IsEnabled(
           media::kLiveCaptionSpeechRecognitionSmallExpertModel)) {
-    auto* installer =
-        g_browser_process
-            ? g_browser_process
-                  ->speech_recognition_small_expert_model_installer()
-            : nullptr;
-    if (installer &&
-        !installer->IsSpeechRecognitionSmallExpertModelInstalled() &&
-        !installer->IsSpeechRecognitionSmallExpertModelDownloading() &&
-        installer->GetSpeechRecognitionSmallExpertModelState() !=
-            SpeechRecognitionSmallExpertModelInstaller::
-                SpeechRecognitionSmallExpertModelState::kError &&
-        installer->GetSpeechRecognitionSmallExpertModelState() !=
-            SpeechRecognitionSmallExpertModelInstaller::
-                SpeechRecognitionSmallExpertModelState::
-                    kErrorCorruptPersistent) {
-      Profile* profile = Profile::FromBrowserContext(context_);
-      installer->InstallSpeechRecognitionSmallExpertModel(profile);
-    }
     return;
   }
 #endif
@@ -207,10 +180,7 @@ void SpeechRecognitionClientBrowserInterface::
 #if !BUILDFLAG(IS_CHROMEOS)
   if (base::FeatureList::IsEnabled(
           media::kLiveCaptionSpeechRecognitionSmallExpertModel)) {
-    if (!g_browser_process ||
-        !g_browser_process->speech_recognition_small_expert_model_installer()) {
       return;
-    }
   } else if (!speech::SodaInstaller::GetInstance()) {
     return;
   }
@@ -232,15 +202,6 @@ void SpeechRecognitionClientBrowserInterface::
 #if !BUILDFLAG(IS_CHROMEOS)
   if (base::FeatureList::IsEnabled(
           media::kLiveCaptionSpeechRecognitionSmallExpertModel)) {
-    auto* installer =
-        g_browser_process
-            ? g_browser_process
-                  ->speech_recognition_small_expert_model_installer()
-            : nullptr;
-    if (installer &&
-        installer->IsSpeechRecognitionSmallExpertModelInstalled()) {
-      is_installed = true;
-    }
   } else {
     if (speech::SodaInstaller::GetInstance()) {
       is_installed = speech::SodaInstaller::GetInstance()->IsSodaInstalled(

@@ -164,8 +164,6 @@ struct AutofillManager::AsyncContext {
 
   std::vector<FormData> forms;
   std::vector<RegexPredictions> regex_predictions;
-  std::vector<ModelPredictions> autofill_predictions;
-  std::vector<ModelPredictions> password_manager_predictions;
   GeoIpCountryCode country_code;
   LanguageCode current_page_language;
   std::unique_ptr<BufferingLogManager> log_manager;
@@ -888,10 +886,8 @@ void AutofillManager::RunMlModels(
                                    }));
         switch (source) {
           case HeuristicSource::kAutofillMachineLearning:
-            context.autofill_predictions = std::move(model_predictions);
             break;
           case HeuristicSource::kPasswordManagerMachineLearning:
-            context.password_manager_predictions = std::move(model_predictions);
             break;
           case HeuristicSource::kRegexes:
             NOTREACHED();
@@ -1068,12 +1064,6 @@ void AutofillManager::UpdateFormCache(
 
   auto apply_predictions = [](FormStructure& form_structure,
                               const AsyncContext& context, size_t i) {
-    if (!context.autofill_predictions.empty()) {
-      context.autofill_predictions[i].ApplyTo(form_structure.fields());
-    }
-    if (!context.password_manager_predictions.empty()) {
-      context.password_manager_predictions[i].ApplyTo(form_structure.fields());
-    }
     if (!context.regex_predictions.empty()) {
       context.regex_predictions[i].ApplyTo(form_structure.fields());
     }
@@ -1167,26 +1157,6 @@ void AutofillManager::LogCurrentFieldTypes(
 
 void AutofillManager::SubscribeToMlModelChanges(
     FieldClassificationModelHandler& handler) {
-  switch (handler.optimization_target()) {
-    case optimization_guide::proto::OptimizationTarget::
-        OPTIMIZATION_TARGET_AUTOFILL_FIELD_CLASSIFICATION:
-      if (!autofill_model_change_subscription_) {
-        autofill_model_change_subscription_ =
-            handler.RegisterModelChangeCallback(base::BindRepeating(
-                &AutofillManager::ReparseKnownForms, base::Unretained(this)));
-      }
-      break;
-    case optimization_guide::proto::OptimizationTarget::
-        OPTIMIZATION_TARGET_PASSWORD_MANAGER_FORM_CLASSIFICATION:
-      if (!password_manager_model_change_subscription_) {
-        password_manager_model_change_subscription_ =
-            handler.RegisterModelChangeCallback(base::BindRepeating(
-                &AutofillManager::ReparseKnownForms, base::Unretained(this)));
-      }
-      break;
-    default:
-      NOTREACHED();
-  }
 }
 
 }  // namespace autofill

@@ -1269,20 +1269,6 @@ void GlicSelectionObserver::OnAskGeminiWithSkill(
   }
 
   std::string skill_prompt;
-  auto* tab_interface =
-      tabs::TabInterface::MaybeGetFromContents(web_contents());
-  if (tab_interface) {
-    if (auto* observer = skills::SkillsUpdateObserver::From(tab_interface)) {
-      if (const auto* list = observer->contextual_skills()) {
-        for (const auto& s : list->skills()) {
-          if (s.id() == skill.id) {
-            skill_prompt = s.prompt();
-            break;
-          }
-        }
-      }
-    }
-  }
 
   if (skill_prompt.empty()) {
     Profile* profile =
@@ -1303,28 +1289,6 @@ void GlicSelectionObserver::OnAskGeminiWithSkill(
 std::vector<GlicSelectionWidgetDelegate::SkillOption>
 GlicSelectionObserver::GetContextualSkills() {
   std::vector<GlicSelectionWidgetDelegate::SkillOption> result;
-  if (!features::kGlicSelectionPromptSkills.Get()) {
-    return result;
-  }
-  auto* tab_interface =
-      tabs::TabInterface::MaybeGetFromContents(web_contents());
-  if (!tab_interface) {
-    return result;
-  }
-  auto* observer = skills::SkillsUpdateObserver::From(tab_interface);
-  if (!observer) {
-    return result;
-  }
-  const auto* list = observer->contextual_skills();
-  if (!list) {
-    return result;
-  }
-  for (const auto& skill : list->skills()) {
-    if (!skill.id().empty() && !skill.name().empty()) {
-      result.emplace_back(
-          skills::Skill(skill.id(), skill.name(), skill.icon(), ""));
-    }
-  }
   return result;
 }
 

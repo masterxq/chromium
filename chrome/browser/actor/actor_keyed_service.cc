@@ -870,13 +870,6 @@ bool ActorKeyedService::IsActiveOnTab(const tabs::TabInterface& tab) const {
 
 ActorTask* ActorKeyedService::GetTaskFromTab(
     const tabs::TabInterface& tab) const {
-  tabs::TabHandle handle = tab.GetHandle();
-  for (const auto& [task_id, task] : active_tasks_) {
-    if (task->HasTab(handle)) {
-      return task.get();
-    }
-  }
-
   return nullptr;
 }
 

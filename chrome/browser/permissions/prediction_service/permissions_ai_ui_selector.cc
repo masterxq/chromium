@@ -810,7 +810,7 @@ void PermissionsAiUiSelector::ExecuteOnDeviceAivXModel(
     ModelExecutionData model_data) {
   VLOG(1) << "[PermissionsAI] ExecuteOnDeviceAivXModel";
   PredictionModelHandlerProvider* prediction_model_handler_provider =
-      PredictionModelHandlerProviderFactory::GetForBrowserContext(profile_);
+      nullptr;
   if (prediction_model_handler_provider) {
     permissions::RequestType request_type =
         model_data.request_metadata.request_type;

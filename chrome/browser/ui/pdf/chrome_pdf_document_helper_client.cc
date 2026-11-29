@@ -229,22 +229,3 @@ void ChromePDFDocumentHelperClient::SetPluginCanSave(
   }
 }
 
-void ChromePDFDocumentHelperClient::OnSearchifyStarted(
-    content::RenderFrameHost& render_frame_host) {
-  // Show the promo only when ScreenAI component is available and OCR can be
-  // done.
-  if (!screen_ai::ScreenAIInstallState::GetInstance()->IsComponentAvailable()) {
-    return;
-  }
-  content::WebContents* web_contents = GetWebContentsToUse(render_frame_host);
-  if (!MaybeShowFeaturePromo(feature_engagement::kIPHPdfSearchifyFeature,
-                             web_contents)) {
-    return;
-  }
-  auto* const tab = tabs::TabInterface::MaybeGetFromContents(web_contents);
-  if (!tab) {
-    return;
-  }
-  tab_subscriptions_.push_back(tab->RegisterWillDeactivate(
-      base::BindRepeating(&MaybeHideSearchifyFeaturePromo)));
-}

@@ -62,13 +62,9 @@ source_set("public") {
 source_set("ui") {
   sources = [
     "skills_dialog_launcher.cc",
-    "skills_update_observer.cc",
-    "skills_update_observer.h",
   ]
   if (!is_android) {
     sources += [
-      "skills_ui_tab_controller.cc",
-      "skills_ui_tab_controller.h",
       "skills_ui_window_controller.cc",
     ]
   }

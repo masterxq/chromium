@@ -342,12 +342,6 @@ void PasswordChangeDelegateImpl::StartPasswordChangeFlow() {
           &PasswordChangeDelegateImpl::OnLoginStateCheckedWithoutPIResult,
           weak_ptr_factory_.GetWeakPtr()));
 
-  // This creates FieldClassificationModelHandler and should trigger
-  // download of a local ML model for field classification.
-  // TODO(452883239): Clean this up when model is downloaded on start-up for
-  // everybody.
-  PasswordFieldClassificationModelHandlerFactory::GetForBrowserContext(
-      originator_->GetBrowserContext());
 }
 
 void PasswordChangeDelegateImpl::OnLoginStateCheckedWithoutPIResult(

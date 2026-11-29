@@ -26,18 +26,6 @@ PassageEmbedderDelegate::PassageEmbedderDelegate(Profile* profile)
     : profile_(profile) {}
 
 Embedder* PassageEmbedderDelegate::GetPassageEmbedder() {
-  if (auto* prediction_model_handler_provider =
-          PredictionModelHandlerProviderFactory::GetForBrowserContext(
-              profile_)) {
-    bool is_ready = prediction_model_handler_provider->IsPassageEmbedderReady();
-    PermissionUmaUtil::RecordPassageEmbedderMetadataValid(is_ready);
-    if (!is_ready) {
-      VLOG(1) << "[PermissionsAIv4] "
-                 "PassageEmbedderDelegate::GetPassageEmbedder is not ready.";
-      return nullptr;
-    }
-    return prediction_model_handler_provider->GetPassageEmbedder();
-  }
   PermissionUmaUtil::RecordPassageEmbedderMetadataValid(false);
   return nullptr;
 }

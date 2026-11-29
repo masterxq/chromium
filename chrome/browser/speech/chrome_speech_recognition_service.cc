@@ -59,18 +59,6 @@ ChromeSpeechRecognitionService::ChromeSpeechRecognitionService(
     soda_installer_observer_.Observe(soda_installer);
   }
 
-  if (base::FeatureList::IsEnabled(
-          media::kLiveCaptionSpeechRecognitionSmallExpertModel)) {
-    auto* model_installer =
-        g_browser_process
-            ? g_browser_process
-                  ->speech_recognition_small_expert_model_installer()
-            : nullptr;
-    if (model_installer) {
-      speech_recognition_small_expert_model_installer_observer_.Observe(
-          model_installer);
-    }
-  }
 }
 
 ChromeSpeechRecognitionService::~ChromeSpeechRecognitionService() = default;
@@ -98,42 +86,6 @@ void ChromeSpeechRecognitionService::BindRecognizer(
     options->language = language_name;
   }
 
-  if (base::FeatureList::IsEnabled(
-          media::kLiveCaptionSpeechRecognitionSmallExpertModel) &&
-      options &&
-      options->recognizer_client_type ==
-          media::mojom::RecognizerClientType::kLiveCaption &&
-      !options->is_server_based) {
-    auto* installer =
-        g_browser_process
-            ? g_browser_process
-                  ->speech_recognition_small_expert_model_installer()
-            : nullptr;
-    if (installer &&
-        installer->IsSpeechRecognitionSmallExpertModelInstalled()) {
-      Profile* profile = Profile::FromBrowserContext(context_);
-      if (profile && !model_broker_client_) {
-        auto* opt_guide_service =
-            OptimizationGuideKeyedServiceFactory::GetForProfile(profile);
-        if (opt_guide_service) {
-          model_broker_client_ = opt_guide_service->CreateModelBrokerClient();
-        }
-      }
-      if (model_broker_client_) {
-        auto feature = optimization_guide::mojom::OnDeviceFeature::
-            kSpeechRecognitionSmallExpertModel;
-        model_broker_client_->RequestAssetsFor(feature);
-        model_broker_client_->GetSubscriber(feature).WaitForClient(
-            base::BindOnce(
-                &ChromeSpeechRecognitionService::OnModelClientAvailable,
-                weak_factory_.GetWeakPtr(), std::move(receiver),
-                std::move(client), std::move(options),
-                mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
-                                                            false)));
-        return;
-      }
-    }
-  }
 
   BindSodaRecognizer(std::move(receiver), std::move(client), std::move(options),
                      std::move(callback));

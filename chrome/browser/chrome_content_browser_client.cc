@@ -5691,9 +5691,6 @@ ChromeContentBrowserClient::CreateCommitDeferringConditionsForNavigation(
       &conditions);
 #endif
 
-  MaybeAddCondition(actor::ActorCommitDeferringCondition::MaybeCreate(
-                        *navigation_handle, navigation_type),
-                    &conditions);
 
   return conditions;
 }

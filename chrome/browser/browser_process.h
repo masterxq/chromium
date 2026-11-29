@@ -331,8 +331,6 @@ class BrowserProcess {
   virtual void set_usb_system_tray_icon_for_test(
       std::unique_ptr<UsbSystemTrayIcon> icon) = 0;
 
-  virtual speech::SpeechRecognitionSmallExpertModelInstaller*
-  speech_recognition_small_expert_model_installer() = 0;
 #endif
 
   // Obtain the browser instance of OSCryptAsync, which should be used for data

@@ -220,12 +220,6 @@ namespace web_app {
 class WindowManagementContentSettingObserver;
 }  // namespace web_app
 
-#if !BUILDFLAG(IS_ANDROID)
-namespace skills {
-class SkillsUpdateObserver;
-}  // namespace skills
-#endif  // !BUILDFLAG(IS_ANDROID)
-
 namespace sync_sessions {
 class SyncSessionsRouterTabHelper;
 }  // namespace sync_sessions
@@ -778,10 +772,6 @@ class TabFeatures {
 
   std::unique_ptr<contextual_tasks::ContextualTasksTabVisitTracker>
       contextual_tasks_tab_visit_tracker_;
-
-#if !BUILDFLAG(IS_ANDROID)
-  std::unique_ptr<skills::SkillsUpdateObserver> skills_update_observer_;
-#endif  //  !BUILDFLAG(IS_ANDROID)
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   std::unique_ptr<metrics::DesktopSessionDurationObserver>

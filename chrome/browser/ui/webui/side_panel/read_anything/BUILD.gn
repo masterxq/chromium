@@ -36,7 +36,6 @@ source_set("read_anything") {
     "//chrome/browser/profiles:profile",
     "//chrome/browser/resources/side_panel/read_anything:resources",
     "//chrome/browser/resources/side_panel/shared:resources_grit",
-    "//chrome/browser/screen_ai:screen_ai_service_router_factory",
     "//chrome/browser/speech",
     "//chrome/browser/translate",
     "//chrome/browser/ui:accelerator_table",

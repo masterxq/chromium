@@ -75,8 +75,6 @@ source_set("page_embeddings") {
   sources = [
     "embeddings_candidate_generator.cc",
     "embeddings_candidate_generator.h",
-    "page_category_classifier_bridge_impl.cc",
-    "page_category_classifier_bridge_impl.h",
     "page_embeddings_service.cc",
     "page_embeddings_service.h",
   ]
