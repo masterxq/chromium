@@ -28,6 +28,9 @@ options (e.g. linker inputs or `/TP` in driver-mode; see crbug.com/40226863) or
 unknown synthesized arguments.
 """
 
+import os
+deb_clang_target = os.environ.get('DEB_CR_PRE_GEN_CLANG')
+
 
 def filter_clang_args(clangargs):
 
@@ -57,6 +60,21 @@ def filter_clang_args(clangargs):
             if arg == '-ftime-trace':
                 i += 1
                 continue
+
+            # Debian pre-gen filtering
+            if deb_clang_target:
+                if arg.startswith('--target='):
+                    i += 1
+                    yield f'--target={deb_clang_target}'
+                    continue
+                if arg.startswith('-f') and arg != '-fparse-all-comments':
+                    i += 1
+                    continue
+                if arg.startswith('-m'):
+                    i += 1
+                    if arg == '-mllvm':
+                        i += 1  # skip an extra arg
+                    continue
 
             # Filter all warning flags (Clang/GCC -W*, clang-cl /W*, /wd*,
             # /clang:-W*) and warning-as-error flags (-Werror, /WX).
