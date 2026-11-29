@@ -1,0 +1,37 @@
+Source of this package
+======================
+
+The source is the branch moblix-156 of https://github.com/masterxq/chromium,
+a fork of chromium/chromium. The Debian patches for files of chromium/src are
+commits on that branch; debian/patches only holds the hunks for DEPS
+subprojects (v8, third_party/...), which are separate repositories upstream.
+
+debian/ci/source.sh DIR creates the source tree: the release tarball of
+chromium-linux-tarballs (checksum in debian/ci/tarball.sha256) without the
+Files-Excluded of debian/copyright, plus the diff of the branch against the
+upstream tag. debian/ci/stage.sh and .github/workflows/deb*.yml build it in
+several consecutive jobs; dpkg-buildpackage -b -nc resumes an interrupted
+build in the same tree.
+
+
+List all of the flags that can be passed to gn
+
+$ ./out/Release/gn args --list out/Release
+
+use_system_sqlite=true
+enable_wayland_server=true
+enable_reporting=false
+
+build/linux/sysroot_scripts
+
+
+Component build
+===============
+
+On an architecture named in COMPONENT_BUILD_ARCHS in debian/rules, the code
+links into several hundred shared libraries under /usr/lib/chromium instead of
+one chrome binary. A 32-bit architecture needs this, because the final link of
+chrome does not fit in a 32-bit address space.
+
+A component build requires is_official_build=false, so use_mold,
+dcheck_always_on and use_thin_lto are set to false on every architecture.

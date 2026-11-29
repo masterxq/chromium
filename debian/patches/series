@@ -1,0 +1,16 @@
+debianization/swiftshader-use-llvm-16.patch
+debianization/cross-build.patch
+debianization/pre-gen.patch
+debianization/search-engines.patch
+fixes/material-utils.patch
+fixes/swiftshader-dependencies.patch
+fixes/only-address-sanitizer.patch
+fixes/tsc-split-comp.patch
+disable/tests.patch
+disable/tests-swiftshader.patch
+disable/catapult.patch
+system/golang.patch
+system/openjpeg.patch
+system/rapidjson.patch
+system/llvm.patch
+llvm-22/clang22.patch

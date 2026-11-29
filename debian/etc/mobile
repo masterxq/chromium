@@ -1,0 +1,5 @@
+# Defaults for Linux phones.
+
+# Ask sites for their mobile versions: "Mobile" in the User-Agent, the mobile
+# bit of the User-Agent client hints and a phone platform string.
+export CHROMIUM_FLAGS="$CHROMIUM_FLAGS --use-mobile-user-agent"
