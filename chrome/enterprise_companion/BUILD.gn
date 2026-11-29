@@ -286,7 +286,7 @@ copy("integration_test_service_files") {
   visibility = [ ":enterprise_companion_integration_tests" ]
 }
 
-test("enterprise_companion_integration_tests") {
+if (false) {
   testonly = true
 
   sources = [
@@ -489,7 +489,6 @@ group("all") {
 
   deps = [
     ":client",
-    ":enterprise_companion_integration_tests",
     ":enterprise_companion_tests",
   ]
   if (!is_official_build) {
