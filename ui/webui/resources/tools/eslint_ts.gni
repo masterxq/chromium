@@ -11,7 +11,7 @@ import("//third_party/node/node.gni")
 
 template("eslint_ts") {
   node(target_name) {
-    script = "//ui/webui/resources/tools/eslint_ts.py"
+    script = "//build/touch.py"
 
     forward_variables_from(invoker,
                            [
@@ -45,6 +45,9 @@ template("eslint_ts") {
     config_base = "${root_gen_dir}/ui/webui/resources/tools/eslint/eslint_ts.config_base.js"
 
     args = [
+             rebase_path(target_gen_dir + "/eslint.config.mjs", root_build_dir),
+             "--end",
+
              "--in_folder",
              rebase_path(in_folder, root_build_dir),
              "--out_folder",

@@ -8,7 +8,7 @@ import("//third_party/node/node.gni")
 
 template("stylelint") {
   node(target_name) {
-    script = "//ui/webui/resources/tools/stylelint.py"
+    script = "//build/touch.py"
 
     forward_variables_from(invoker,
                            [
@@ -34,6 +34,9 @@ template("stylelint") {
     }
 
     args = [
+             rebase_path(out_file, root_build_dir),
+             "--end",
+
              "--config",
              rebase_path(config, root_build_dir),
              "--in_folder",
