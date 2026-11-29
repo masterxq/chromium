@@ -124,8 +124,18 @@ void PageRequestSummary::UpdateOrAddResource(
           net::SimplifyUrlForRequest(resource_load_info.final_url);
       if (is_low_priority) {
         low_priority_subresource_urls.insert(final_url);
+        // Prevent history bloat on long running pathological Web sites
+	if (low_priority_subresource_urls.size() >
+              MAX_PREDICTOR_SUBRESOURCE_URL_HISTORY) {
+          low_priority_subresource_urls.erase(
+              low_priority_subresource_urls.begin());
+        }
       } else {
         subresource_urls.insert(final_url);
+        // Prevent history bloat on long running pathological Web sites
+	if (subresource_urls.size() > MAX_PREDICTOR_SUBRESOURCE_URL_HISTORY) {
+          subresource_urls.erase(subresource_urls.begin());
+        }
       }
       return;
   }

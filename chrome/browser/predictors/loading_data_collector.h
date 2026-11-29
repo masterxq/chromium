@@ -22,6 +22,9 @@
 #include "url/gurl.h"
 #include "url/origin.h"
 
+// base::flat_set is O(n), limit to a reasonable history length
+#define MAX_PREDICTOR_SUBRESOURCE_URL_HISTORY 4096
+
 namespace content {
 class NavigationHandle;
 }  // namespace content
