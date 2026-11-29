@@ -300,23 +300,10 @@ void FeaturedSearchProvider::AddFeaturedKeywordMatches(
     if (turl->starter_pack_id() !=
             template_url_starter_pack_data::StarterPackId::kNone &&
         turl->is_active() == TemplateURLData::ActiveStatus::kTrue) {
-      // Skip @gemini if feature disabled.
-      if (turl->starter_pack_id() ==
-              template_url_starter_pack_data::StarterPackId::kGemini &&
-          !client_->IsGeminiStarterPackEnabled()) {
-        continue;
-      }
-      // Skip @page if feature disabled.
-      if (turl->starter_pack_id() ==
-              template_url_starter_pack_data::StarterPackId::kPage &&
-          !omnibox_feature_configs::ContextualSearch::Get().starter_pack_page) {
-        continue;
-      }
-      // Skip @aimode if feature disabled.
-      if (turl->starter_pack_id() ==
-              template_url_starter_pack_data::StarterPackId::kAiMode &&
-          !OmniboxFieldTrial::IsAimStarterPackEnabled(
-              client_->GetAimEligibilityService())) {
+      // Disable all Google AI starter pack options
+      if (turl->starter_pack_id() == template_url_starter_pack_data::StarterPackId::kGemini ||
+          turl->starter_pack_id() == template_url_starter_pack_data::StarterPackId::kAiMode ||
+          turl->starter_pack_id() == template_url_starter_pack_data::StarterPackId::kPage) {
         continue;
       }
       // The history starter pack engine is disabled in incognito mode.
