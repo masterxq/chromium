@@ -2693,12 +2693,16 @@ config("optimize") {
   } else {
     cflags = [ "-O2" ] + common_optimize_on_cflags
 
-    # The `-O3` for clang turns on extra optimizations compared to the standard
-    # `-O2`. But for rust, `-Copt-level=3` is the default and is thus reliable
-    # to use.
-    rustflags = [ "-Copt-level=3" ]
+    rustflags = [ "-Cdebuginfo=0" ]
+    if (current_cpu == "arm" && !is_ios) {
+      rustflags += [ "-Copt-level=s" ]
+      rustflags += [ "-Clto=off", "-Ccodegen-units=1" ]
+    } else {
+      rustflags += [ "-Copt-level=3" ]
+    }
   }
   ldflags = common_optimize_on_ldflags
+  ldflags += [ "-Wl,--no-mmap-output-file" ]
   rustflags += [ "-Clink-arg=-fuse-ld=lld-22" ]
 }
 
