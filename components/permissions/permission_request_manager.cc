@@ -451,7 +451,11 @@ bool PermissionRequestManager::ReprioritizeCurrentRequestIfNeeded() {
 bool PermissionRequestManager::
     HasActiveSourceFrameOrDisallowActivationOtherwise(
         const PermissionRequest& request) const {
-  const auto iter = request_sources_map_.find(request);
+  auto iter = request_sources_map_.begin();
+  for (; iter != request_sources_map_.end(); iter++) {
+    if (iter->first == request)
+      break;
+  }
   if (iter != request_sources_map_.end()) {
     return !iter->second.IsSourceFrameInactiveAndDisallowActivation();
   }
