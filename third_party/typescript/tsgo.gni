@@ -137,6 +137,3 @@ _tsgo_lib_files = [
   "lib.webworker.iterable.d.ts",
 ]
 
-foreach(file, _tsgo_lib_files) {
-  tsgo_inputs += [ "//third_party/typescript/$_platform_dir/src/lib/$file" ]
-}
