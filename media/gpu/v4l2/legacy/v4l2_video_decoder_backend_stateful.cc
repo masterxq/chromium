@@ -29,6 +29,8 @@
 #include "media/gpu/v4l2/v4l2_video_decoder_backend.h"
 #include "media/gpu/v4l2/v4l2_vp9_helpers.h"
 
+#include "build/build_config.h"
+
 namespace media {
 
 namespace {
@@ -440,7 +442,11 @@ void V4L2StatefulVideoDecoderBackend::OnOutputBufferDequeued(
     const struct timeval timeval = buffer->GetTimeStamp();
     const struct timespec timespec = {
         .tv_sec = timeval.tv_sec,
+#if defined(ARCH_CPU_ARM_FAMILY) && defined(ARCH_CPU_32_BITS)
+        .tv_nsec = static_cast<long>(timeval.tv_usec) * 1000,
+#else
         .tv_nsec = timeval.tv_usec * 1000,
+#endif
     };
 
     const int64_t flat_timespec =
