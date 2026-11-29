@@ -48,9 +48,11 @@ export LDFLAGS:=$(shell dpkg-buildflags --get LDFLAGS) -stdlib=libc++ -static-li
 
 # tune for the cores of the target phones (MT6785: Cortex-A76 + Cortex-A55,
 # ARMv8.2-A with FP16, dot product and RCpc); the crypto extension is left
-# out, the libraries that use it detect it at run time
+# out, the libraries that use it detect it at run time. -mcpu rather than
+# -march: targets that pass their own -march (SVE/SME code in libyuv and
+# others) keep their architecture, -mcpu then only sets the tuning
 ifeq (arm64,$(DEB_HOST_ARCH))
-CPU_FLAGS ?= -march=armv8.2-a+fp16+dotprod+rcpc -mtune=cortex-a55
+CPU_FLAGS ?= -mcpu=cortex-a55+nocrypto
 endif
 export CFLAGS+=$(CPU_FLAGS)
 export CXXFLAGS+=$(CPU_FLAGS)
