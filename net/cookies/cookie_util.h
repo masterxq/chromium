@@ -235,7 +235,7 @@ using ParsedRequestCookies = std::vector<ParsedRequestCookie>;
 // these will appear in |parsed_cookies| as well. The cookie header can be
 // written by non-Chromium consumers (such as extensions), so the header may not
 // be well-formed.
-NET_EXPORT void ParseRequestCookieLine(std::string_view header_value,
+NET_EXPORT void ParseRequestCookieLine(const std::string& header_value,
                                        ParsedRequestCookies* parsed_cookies);
 
 // Writes all cookies of |parsed_cookies| into a HTTP Request header value

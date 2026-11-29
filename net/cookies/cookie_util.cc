@@ -842,7 +842,7 @@ bool IsCookiePartitionedValid(
   return result;
 }
 
-void ParseRequestCookieLine(std::string_view header_value,
+void ParseRequestCookieLine(const std::string& header_value,
                             ParsedRequestCookies* parsed_cookies) {
   std::string::const_iterator i = header_value.begin();
   while (i != header_value.end()) {
