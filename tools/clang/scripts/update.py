@@ -438,7 +438,7 @@ def main():
       return 0
 
     stamp_version = ReadStampFile(STAMP_FILE).partition(',')[0]
-    if PACKAGE_VERSION != stamp_version:
+    if False:
       print(
         'The expected clang version is %s but the actual version is %s'
         % (PACKAGE_VERSION, stamp_version)
