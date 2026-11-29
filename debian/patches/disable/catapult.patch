@@ -1,0 +1,32 @@
+description: remove dependencies on third_party catapult
+author: Michael Gilbert <mgilbert@debian.org>
+
+
+See https://bugs.debian.org/922431 for more details, but tl;dr: we should
+bring this back and just get rid of the (common) minified stuff in catapult/third_party/.
+
+Stuff like chai, jszip, and node-d3 are packaged for debian already.
+
+
+
+--- a/third_party/webrtc/test/BUILD.gn
++++ b/third_party/webrtc/test/BUILD.gn
+@@ -383,10 +383,6 @@ rtc_library("perf_test") {
+   ]
+   if (rtc_enable_protobuf) {
+     sources += [ "testsupport/perf_test_histogram_writer.cc" ]
+-    deps += [
+-      "//third_party/catapult/tracing/tracing:histogram",
+-      "//third_party/catapult/tracing/tracing:reserved_infos",
+-    ]
+   } else {
+     sources += [ "testsupport/perf_test_histogram_writer_no_protobuf.cc" ]
+   }
+@@ -1259,7 +1255,6 @@ if (rtc_include_tests) {
+         deps = [
+           ":perf_test",
+           ":test_support",
+-          "//third_party/catapult/tracing/tracing:histogram",
+         ]
+         data = test_support_unittests_resources
+         if (is_ios) {
