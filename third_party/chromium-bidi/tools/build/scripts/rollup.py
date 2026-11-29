@@ -32,7 +32,7 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
     repo_root = os.path.abspath(os.path.join(script_dir, "../../.."))
     rollup_path = os.path.join(
-        repo_root, "node_modules/@rollup/wasm-node/dist/bin/rollup"
+        repo_root, "../node/node_modules/rollup/dist/bin/rollup"
     )
 
     env_vars = [f"GEN_DIR:{os.path.abspath(args.gen_dir)}"]
