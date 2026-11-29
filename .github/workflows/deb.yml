@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: BSD-3-Clause
+# The Debian packages for arm64 (chromium, chromium-common, chromium-l10n,
+# chromium-sandbox), built on every push to moblix-156 and on request. The
+# build needs about 13 hours on the 4-core runners, so it runs as a chain
+# of stages (deb-stage.yml); a stage starts only when the previous one ran
+# out of time. The packages are the artifact chromium_<version>_arm64 of
+# the stage that completes the build.
+name: deb
+
+on:
+  push:
+    branches: [moblix-156]
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stage1:
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 1
+  stage2:
+    needs: stage1
+    if: needs.stage1.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 2
+  stage3:
+    needs: stage2
+    if: needs.stage2.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 3
+  stage4:
+    needs: stage3
+    if: needs.stage3.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 4
+  stage5:
+    needs: stage4
+    if: needs.stage4.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 5
+  stage6:
+    needs: stage5
+    if: needs.stage5.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 6
+  stage7:
+    needs: stage6
+    if: needs.stage6.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 7
+  stage8:
+    needs: stage7
+    if: needs.stage7.outputs.done == 'false'
+    uses: ./.github/workflows/deb-stage.yml
+    with:
+      stage: 8

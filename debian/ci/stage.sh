@@ -1,0 +1,112 @@
+#!/bin/bash
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# debian/ci/stage.sh COMMAND [ARGS]: one stage of the Debian package build
+# on a GitHub-hosted arm64 runner. A full build takes longer than the job
+# limit, so it runs as a chain of jobs that hand the build tree and the
+# build container on as artifacts.
+#
+#   prepare              free disk space, add swap
+#   toolchain            build the container image with the build
+#                        dependencies of the source tree and save it to
+#                        $W/toolchain.tar.zst
+#   restore              load the container image and unpack $W/state.tar.zst
+#   build DEADLINE       run dpkg-buildpackage until the epoch DEADLINE; print
+#                        done=true or done=false for $GITHUB_OUTPUT
+#   save                 pack the build tree into $W/state.tar.zst
+#
+# W is the work directory ($RUNNER_TEMP/b by default); the source tree is
+# $W/chromium-<version>, created by debian/ci/source.sh $W. Inside the
+# container the work directory is /b, so that paths stay the same in every
+# stage and ninja can continue where the previous stage stopped.
+set -euo pipefail
+W=${W:-${RUNNER_TEMP:-/tmp}/b}
+IMAGE=chromium-build
+SUITE=${SUITE:-forky}
+fail() { echo "stage.sh: $*" >&2; exit 1; }
+src() {
+	set -- "$W"/chromium-*/debian/rules
+	[ $# = 1 ] && [ -f "$1" ] || fail "no source tree in $W"
+	basename "$(dirname "$(dirname "$1")")"
+}
+
+case ${1:-} in
+prepare)
+	df -h / | tail -1
+	sudo rm -rf /usr/local/lib/android /usr/local/.ghcup /usr/share/dotnet /usr/share/swift \
+		/opt/ghc /opt/hostedtoolcache /usr/local/share/powershell /usr/local/share/chromium \
+		/usr/local/lib/node_modules /usr/lib/jvm || true
+	sudo docker image prune -a -f > /dev/null || true
+	if ! swapon --show=NAME --noheadings | grep -q /swap-build; then
+		sudo fallocate -l 8G /swap-build
+		sudo chmod 600 /swap-build
+		sudo mkswap /swap-build > /dev/null
+		sudo swapon /swap-build
+	fi
+	df -h / | tail -1
+	free -g | head -3
+	nproc
+	;;
+toolchain)
+	s=$(src)
+	docker rm -f tc > /dev/null 2>&1 || true
+	docker run --name tc -v "$W/$s/debian:/src/debian:ro" "debian:$SUITE" sh -c '
+set -eu
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends build-essential dpkg-dev ca-certificates zstd > /tmp/apt.log 2>&1 \
+	|| { tail -30 /tmp/apt.log; exit 1; }
+apt-get build-dep -y --no-install-recommends /src >> /tmp/apt.log 2>&1 || { tail -60 /tmp/apt.log; exit 1; }
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+dpkg-query -W -f "\${Package} \${Version}\n" | grep -E "^(clang|lld|llvm|rustc|libstd-rust-dev|nodejs|libc\+\+-|qt6-base-dev) " || true'
+	docker commit tc "$IMAGE" > /dev/null
+	docker rm tc > /dev/null
+	docker save "$IMAGE" | zstd -q -T0 -3 -o "$W/toolchain.tar.zst"
+	ls -la "$W/toolchain.tar.zst"
+	;;
+restore)
+	zstd -q -d -c "$W/toolchain.tar.zst" | docker load -q
+	rm -f "$W/toolchain.tar.zst"
+	zstd -q -d -c "$W/state.tar.zst" | tar -C "$W" -xf -
+	rm -f "$W/state.tar.zst"
+	src > /dev/null
+	df -h / | tail -1
+	;;
+build)
+	deadline=${2:?deadline}
+	s=$(src)
+	left=$(( deadline - $(date +%s) ))
+	if [ "$left" -lt 900 ]; then
+		echo "no time left for building" >&2
+		echo done=false
+		exit 0
+	fi
+	echo "building for at most $(( left / 60 )) min" >&2
+	mkdir -p "$W/home"
+	set +e
+	docker run --rm --user "$(id -u):$(id -g)" -e HOME=/b/home -e LEFT="$left" \
+		-e DEB_BUILD_OPTIONS="nocheck noautodbgsym terse parallel=$(nproc)" \
+		-v "$W:/b" -w "/b/$s" "$IMAGE" sh -c '
+timeout -s INT -k 10m "$LEFT" dpkg-buildpackage -b -nc -us -uc >> /b/build.log 2>&1
+rc=$?
+grep -E "^\[[0-9]+/[0-9]+\]" /b/build.log | tail -1
+exit $rc' >&2
+	rc=$?
+	set -e
+	case $rc in
+	0)  echo done=true ;;
+	124) echo done=false ;;
+	*)  tail -150 "$W/build.log" >&2; fail "dpkg-buildpackage failed ($rc)" ;;
+	esac
+	;;
+save)
+	s=$(src)
+	rm -f "$W/state.tar.zst"
+	tar -C "$W" -cf - "$s" build.log | zstd -q -T0 -3 -o "$W/state.tar.zst"
+	ls -la "$W/state.tar.zst"
+	;;
+*)
+	fail "unknown command ${1:-}"
+	;;
+esac
