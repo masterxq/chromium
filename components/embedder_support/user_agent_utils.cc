@@ -219,7 +219,7 @@ std::string GetUserAgentInternal() {
     product.insert(0, "Headless");
   }
 
-#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS) || BUILDFLAG(IS_LINUX)
   if (base::CommandLine::ForCurrentProcess()->HasSwitch(kUseMobileUserAgent)) {
     product += " Mobile";
   }
@@ -324,6 +324,11 @@ std::string GetUnifiedPlatform() {
 #elif BUILDFLAG(IS_FUCHSIA)
   return "Fuchsia";
 #elif BUILDFLAG(IS_LINUX)
+  // Linux phones and tablets ask for the mobile versions of sites the same
+  // way as the KDE mobile browser Angelfish does.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(kUseMobileUserAgent)) {
+    return "Linux; Plasma Mobile, like Android 10";
+  }
   return "X11; Linux x86_64";
 #elif BUILDFLAG(IS_IOS)
   if (ui::GetDeviceFormFactor() == ui::DEVICE_FORM_FACTOR_TABLET) {
@@ -580,9 +585,9 @@ blink::UserAgentBrandVersion GetGreasedUserAgentBrandVersion(
 }
 
 bool GetMobileBitForUAMetadata() {
-  // The mobile bit for UA-CH is true if the platform is iOS, or if it's
-  // Android and not a desktop form factor, AND the kUseMobileUserAgent switch
-  // is present.
+  // The mobile bit for UA-CH is true if the platform is iOS or Linux, or if
+  // it's Android and not a desktop form factor, AND the kUseMobileUserAgent
+  // switch is present.
 #if BUILDFLAG(IS_ANDROID)
   if (base::android::device_info::is_desktop() ||
       base::android::device_info::is_xr()) {
@@ -590,7 +595,7 @@ bool GetMobileBitForUAMetadata() {
   }
 #endif
 
-#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS) || BUILDFLAG(IS_LINUX)
   return base::CommandLine::ForCurrentProcess()->HasSwitch(kUseMobileUserAgent);
 #else
   return false;
