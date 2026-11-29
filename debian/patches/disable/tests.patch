@@ -1,0 +1,10 @@
+--- a/third_party/devtools-frontend/src/BUILD.gn
++++ b/third_party/devtools-frontend/src/BUILD.gn
+@@ -28,7 +28,6 @@ group("devtools_all_files") {
+                 "front_end:web_test_resources",
+                 "scripts/build:tests",
+                 "scripts/hosted_mode",
+-                "test",
+               ]
+   deps = [ ":frontend_indexer_tsconfig" ]
+   public_deps = [ "scripts/component_docs" ]

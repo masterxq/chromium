@@ -122,7 +122,6 @@ test("puffin_unittests") {
     "src/unittest_common.cc",
     "src/utils_unittest.cc",
   ]
-  data = [ "//components/test/data/update_client/puffin_patch_test/" ]
   deps = [
     ":libpuffdiff",
     ":libpuffpatch",
