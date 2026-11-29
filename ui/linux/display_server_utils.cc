@@ -62,6 +62,14 @@ void SetOzonePlatformForLinuxIfNeeded(base::CommandLine& command_line) {
     command_line.AppendSwitchASCII(switches::kOzonePlatform, "wayland");
     return;
   }
+
+  // Sessions started without XDG_SESSION_TYPE, for example by some display
+  // managers or from a shell, still run natively when a Wayland compositor
+  // is reachable. X11 stays the choice when only an X server is reachable.
+  if (HasWaylandDisplay(*env)) {
+    command_line.AppendSwitchASCII(switches::kOzonePlatform, "wayland");
+    return;
+  }
 #endif
 
 #if BUILDFLAG(SUPPORTS_OZONE_X11)
