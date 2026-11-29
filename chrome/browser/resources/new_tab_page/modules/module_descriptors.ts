@@ -12,9 +12,6 @@ import {NewTabPageProxy} from '../new_tab_page_proxy.js';
 import {microsoftAuthModuleDescriptor} from './authentication/microsoft_auth_module.js';
 import {googleCalendarDescriptor} from './calendar/google_calendar_module.js';
 import {outlookCalendarDescriptor} from './calendar/outlook_calendar_module.js';
-// <if expr="not is_official_build">
-import {dummyV2Descriptor} from './dummy/module.js';
-// </if>
 import {driveModuleDescriptor} from './file_suggestion/drive_module.js';
 import {microsoftFilesModuleDescriptor} from './file_suggestion/microsoft_files_module.js';
 import type {ModuleDescriptor} from './module_descriptor.js';
@@ -30,10 +27,6 @@ descriptors.push(microsoftAuthModuleDescriptor);
 descriptors.push(outlookCalendarDescriptor);
 descriptors.push(microsoftFilesModuleDescriptor);
 descriptors.push(tabGroupsDescriptor);
-
-// <if expr="not is_official_build">
-descriptors.push(dummyV2Descriptor);
-// </if>
 
 export async function counterfactualLoad() {
   // Instantiate modules even if |modulesEnabled| is false to counterfactually

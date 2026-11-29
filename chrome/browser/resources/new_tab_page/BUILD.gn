@@ -87,13 +87,6 @@ build_webui("build") {
     "$root_gen_dir/ui/webui/resources/cr_components/composebox/composebox.mojom-webui.ts",
   ]
 
-  if (!is_official_build) {
-    mojo_files_deps += [
-      "//chrome/browser/ui/webui/new_tab_page/foo:mojo_bindings_ts__generator",
-    ]
-    mojo_files += [ "$root_gen_dir/chrome/browser/ui/webui/new_tab_page/foo/foo.mojom-webui.ts" ]
-  }
-
   ts_tsconfig_base = "tsconfig_base.json"
   ts_composite = true
   ts_definitions = [
