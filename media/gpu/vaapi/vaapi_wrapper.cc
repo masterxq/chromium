@@ -1662,16 +1662,31 @@ void VADisplayStateSingleton::PreSandboxInitialization(
     return;
   }
 
+  base::FilePath platform_render_node;
   for (const drmDevicePtr& device : devices) {
     if (!device) {
       continue;
     }
-    // Skip non-PCI devices.
-    if (device->bustype != DRM_BUS_PCI) {
+    // Skip devices that are neither on the PCI nor on the platform bus.
+    if (device->bustype != DRM_BUS_PCI &&
+        device->bustype != DRM_BUS_PLATFORM) {
       continue;
     }
     // Skip devices without a render node
     if (!(device->available_nodes & (1u << DRM_NODE_RENDER))) {
+      continue;
+    }
+    // SoC GPUs sit on the platform bus and have no PCI IDs. Their VA-API
+    // drivers usually drive separate decoder hardware through the render
+    // node of the GPU. Remember the first one in case no PCI device
+    // qualifies.
+    if (device->bustype == DRM_BUS_PLATFORM) {
+      if (platform_render_node.empty()) {
+        // SAFETY: libdrm ensures that device->nodes is of size=DRM_NODE_MAX
+        // and DRM_NODE_RENDER<DRM_NODE_MAX.
+        platform_render_node =
+            base::FilePath(UNSAFE_BUFFERS(device->nodes[DRM_NODE_RENDER]));
+      }
       continue;
     }
     // If active gpu is specified, only check that device.
@@ -1691,6 +1706,13 @@ void VADisplayStateSingleton::PreSandboxInitialization(
     if (drm_fd.is_valid() && !should_skip) {
       va_display_state.drm_fd_ = std::move(drm_fd);
       break;
+    }
+  }
+
+  if (!va_display_state.drm_fd_.is_valid() && !platform_render_node.empty()) {
+    auto [drm_fd, should_skip] = LoadDrmFD(platform_render_node);
+    if (drm_fd.is_valid() && !should_skip) {
+      va_display_state.drm_fd_ = std::move(drm_fd);
     }
   }
 
