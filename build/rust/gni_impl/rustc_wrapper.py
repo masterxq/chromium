@@ -426,6 +426,9 @@ def main():
     # (but do this _after_ the `_SaveRustEnvAndFlags` call above).
     rustc_args += ["--emit", args.emit, "-o", args.o]
 
+    # Debian: Allow -Z* compiler options
+    rustenv['RUSTC_BOOTSTRAP'] = '1'
+
     if args.v:
         print(
             ' '.join(f'{k}={shlex.quote(v)}' for k, v in rustenv.items()),
