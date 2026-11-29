@@ -436,6 +436,7 @@ def generate_observable_array(observable_array_identifier):
         component_export_header(api_component, for_testing),
         "third_party/blink/renderer/bindings/core/v8/idl_types.h",
         "third_party/blink/renderer/platform/bindings/observable_array.h",
+        "third_party/blink/renderer/core/css/css_style_sheet.h",
     ])
     source_node.accumulator.add_include_headers([
         "third_party/blink/renderer/bindings/core/v8/generated_code_helper.h",
