@@ -331,6 +331,14 @@ void Subprocess::Start(const std::string& program, SearchMode search_mode,
 
   std::vector<std::string> argv_storage;
   argv_storage.reserve(args.size() + 1);
+
+  // Debian cross-build support
+  char* wrapper_env = getenv("HOST_EXEC_WRAPPER");
+  if (wrapper_env) {
+    // TODO: split on whitespace
+    argv_storage.push_back(wrapper_env);
+    search_mode = SEARCH_PATH;
+  }
   argv_storage.push_back(program);
   argv_storage.insert(argv_storage.end(), args.begin(), args.end());
 

@@ -44,6 +44,13 @@ declare_args() {
   clang_version = "24"
 }
 
+declare_args() {
+  # The GN CPU identifier corresponding to Debian's DEB_BUILD_ARCH.
+  # (In a Debian cross build, host_cpu/target_cpu are both set to the
+  # foreign architecture, so this specifies the native one.)
+  deb_build_cpu = ""
+}
+
 # Extension for shared library files (including leading dot).
 if (is_apple) {
   shlib_extension = ".dylib"

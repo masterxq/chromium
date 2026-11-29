@@ -37,6 +37,12 @@ def main(argv):
   )
   out_file_suffix = '.code_cache'
 
+  # Debian cross-build support
+  wrapper = []
+  wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+  if wrapper_env:
+    wrapper = wrapper_env.split()
+
   subprocess.run(
     [
       util_path,

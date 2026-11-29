@@ -409,6 +409,13 @@ if (toolchain_for_rust_host_build_tools) {
   rust_macro_toolchain = "${host_toolchain}_for_rust_host_build_tools"
 }
 
+if (deb_build_cpu != "" && deb_build_cpu != host_cpu) {
+  # Debian cross build: Use the host (native) toolchain for Rust macro code,
+  # as it needs to be dlopen()ed by the native rustc.
+  rust_macro_toolchain =
+      "//build/toolchain/linux/unbundle:host_for_rust_host_build_tools"
+}
+
 # When this is true, a prebuilt Rust stdlib will be used. This has implications
 # such as that the panic strategy (unwind, abort) must match how the stdlib is
 # compiled, which is typically as unwind.

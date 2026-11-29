@@ -22,6 +22,11 @@ if not os.path.isabs(path):
 # The rest of the arguments are passed directly to the executable.
 args = [path] + sys.argv[2:]
 
+# Debian cross-build support
+wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+if wrapper_env:
+    args[0:0] = wrapper_env.split()
+
 ret = subprocess.call(args)
 if ret != 0:
     if ret <= -100:

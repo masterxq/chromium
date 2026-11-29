@@ -14,8 +14,14 @@ import os.path
 import subprocess
 import sys
 
+# Debian cross-build support
+wrapper = []
+wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+if wrapper_env:
+  wrapper = wrapper_env.split()
+
 def generate_code(wayland_scanner_cmd, scanner_args, path_in, path_out):
-  ret = subprocess.call([wayland_scanner_cmd, *scanner_args, path_in, path_out])
+  ret = subprocess.call(wrapper + [wayland_scanner_cmd, *scanner_args, path_in, path_out])
   if ret != 0:
     raise RuntimeError("wayland-scanner returned an error: %d" % ret)
 
@@ -38,7 +44,7 @@ def main(argv):
   protocols = options.protocols
   generator_type = options.generator_type
 
-  version = subprocess.check_output([cmd, "--version"],
+  version = subprocess.check_output(wrapper + [cmd, "--version"],
                                     stderr=subprocess.STDOUT).decode("utf-8")
   # The version is of the form "wayland-scanner 1.18.0\n"
   version = tuple([int(x) for x in version.strip().split(" ")[-1].split(".")])

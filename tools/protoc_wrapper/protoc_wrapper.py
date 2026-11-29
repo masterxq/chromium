@@ -19,7 +19,7 @@ Features:
 
 from __future__ import print_function
 import argparse
-import os.path
+import os
 import subprocess
 import sys
 import tempfile
@@ -257,6 +257,16 @@ def main(argv):
     protoc_cmd += ["--descriptor_set_out", options.descriptor_set_out]
     if not options.exclude_imports:
       protoc_cmd += ["--include_imports"]
+
+  # Debian cross-build support
+  wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+  if wrapper_env:
+    protoc_cmd[0:0] = wrapper_env.split()
+    for arg in options.plugin, options.protoc_gen_js, options.protoc_gen_ts:
+      if arg and arg.endswith('.py'):
+        # Don't invoke a Python script via the wrapper
+        del os.environ['HOST_EXEC_WRAPPER']
+        break
 
   dependency_file_data = None
   if options.descriptor_set_out and options.descriptor_set_dependency_file:

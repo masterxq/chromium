@@ -1749,7 +1749,12 @@ config("runtime_library") {
   # can be replaced by the C++ symbols. This config ensures the C++ symbols
   # exist and are strong in order to cause that replacement to occur by
   # explicitly linking in clang's compiler-rt library.
-  if (is_clang && !(is_a_target_toolchain && is_cronet_build)) {
+  if (is_clang && !(is_a_target_toolchain && is_cronet_build) &&
+      # Debian cross build: Only allow this for the target (foreign) arch.
+      # The clang builtins library is in libclang-rt-NN-dev, which (at this
+      # time) is not co-installable, so we don't have it available for both
+      # architectures.
+      current_cpu == host_cpu) {
     configs += [ "//build/config/clang:compiler_builtins" ]
   }
 

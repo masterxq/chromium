@@ -15,6 +15,11 @@ def SetBrotliCommand(brotli):
   global __brotli_executable
   __brotli_executable = brotli
 
+  # Debian cross-build support
+  import os
+  wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+  if wrapper_env and __brotli_executable:
+    __brotli_executable[0:0] = wrapper_env.split()
 
 def BrotliCompress(data):
   if not __brotli_executable:

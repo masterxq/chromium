@@ -10,6 +10,12 @@ of processing is not supported by GN.
 import argparse
 import subprocess
 
+# Debian cross-build support
+import os
+wrapper = []
+wrapper_env = os.environ.get('HOST_EXEC_WRAPPER')
+if wrapper_env:
+  wrapper = wrapper_env.split()
 
 def Main():
   parser = argparse.ArgumentParser()
@@ -30,7 +36,7 @@ def Main():
   stdout = open(args.outfile, 'w')
 
   subprocess.check_call(
-    [args.protoc] + passthrough_args, stdin=stdin, stdout=stdout
+    wrapper + [args.protoc] + passthrough_args, stdin=stdin, stdout=stdout
   )
 
 
