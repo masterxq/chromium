@@ -60,7 +60,7 @@
             <include name="IDR_STATE_NAME_MAP_CX_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_CY_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_CZ_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
-            <include name="IDR_STATE_NAME_MAP_DE_ALTERNATIVES" file="alternative_state_name_maps/DE.binarypb" type="BINDATA" compress="gzip"/>
+            <include name="IDR_STATE_NAME_MAP_DE_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_DJ_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_DK_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_DM_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
@@ -71,7 +71,7 @@
             <include name="IDR_STATE_NAME_MAP_EG_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_EH_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_ER_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
-            <include name="IDR_STATE_NAME_MAP_ES_ALTERNATIVES" file="alternative_state_name_maps/ES.binarypb" type="BINDATA" compress="gzip"/>
+            <include name="IDR_STATE_NAME_MAP_ES_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_ET_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_FI_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
             <include name="IDR_STATE_NAME_MAP_FJ_ALTERNATIVES" file="alternative_state_name_maps/EMTPY.binarypb" type="BINDATA" compress="gzip"/>
