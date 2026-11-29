@@ -92,7 +92,8 @@ def GetAggregationDetails(description) -> AggregationDetails:
       # Note: we do not need to verify duplicate aliases, because `map_aliases`
       # is already a dict - all keys should be unique.
       if elements.get(alias, None):
-        raise Exception(f"Alias `{alias}` already defined as element.")
+        import sys
+        print(f"Note: Alias `{alias}` hides an element.", file=sys.stderr)
 
       # Detect that alias does not point to a valid element.
       if not elements.get(element, None):

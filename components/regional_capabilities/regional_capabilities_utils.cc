@@ -44,7 +44,7 @@ GetPrepopulatedEnginesTestOverrideInternal() {
 
 // The number of search engines for each country falling into the "top"
 // category.
-constexpr size_t kTopSearchEnginesThreshold = 5;
+constexpr size_t kTopSearchEnginesThreshold = 15;
 
 // Returns regional settings appropriate for the provided country. If no
 // specific regional settings are defined, returns the default settings.
