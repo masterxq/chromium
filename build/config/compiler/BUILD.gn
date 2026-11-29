@@ -216,6 +216,7 @@ declare_args() {
   # Set to true to use icf, Identical Code Folding.
   use_icf = (is_posix || is_fuchsia) && !is_debug && !using_sanitizer &&
             !use_clang_coverage && !(is_android && use_order_profiling) &&
+            current_cpu != "arm" &&
             (use_lld || use_mold) && !is_wasm
 }
 
