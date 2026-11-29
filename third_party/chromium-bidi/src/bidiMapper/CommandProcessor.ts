@@ -99,7 +99,7 @@ export class CommandProcessor extends EventEmitter<CommandProcessorEventsMap> {
     bluetoothProcessor: BluetoothProcessor,
     digitalCredentialsProcessor: DigitalCredentialsProcessor,
     userContextStorage: UserContextStorage,
-    parser: BidiCommandParameterParser = new BidiNoOpParser(),
+    parser: (BidiCommandParameterParser | undefined) = new BidiNoOpParser(),
     initConnection: (options: MapperOptions) => Promise<void>,
     logger?: LoggerFn,
   ) {
