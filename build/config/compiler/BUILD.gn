@@ -1740,6 +1740,8 @@ config("runtime_library") {
   # build errors related to symbols declared in math.h.
   if (use_custom_libcxx) {
     configs += [ "//build/config/c++:runtime_library" ]
+  } else if (use_system_libcxx) {
+    cflags_cc = [ "-stdlib=libc++" ]
   }
 
   # Rust and C++ both provide intrinsics for LLVM to call for math operations.

@@ -27,6 +27,12 @@ declare_args() {
   # be supported in the future. This flag will be removed.
   use_custom_libcxx_for_host = true
 
+  # With use_custom_libcxx = false, compile C++ against the libc++ of the
+  # toolchain (-stdlib=libc++) instead of its default C++ library. The flag is
+  # part of //build/config/compiler:runtime_library, so targets that drop that
+  # config, like the Qt shims, keep the libstdc++ that Qt is built against.
+  use_system_libcxx = false
+
   # Builds libcxx Natvis into the symbols for type visualization.
   # Set to false to workaround http://crbug.com/966676 and
   # http://crbug.com/966687.
