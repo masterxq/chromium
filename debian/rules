@@ -224,6 +224,9 @@ DIST := $(shell dpkg-parsechangelog -l debian/changelog  | sed -n 's/^Distributi
 %:
 	dh $@
 
+# gn is bootstrapped outside of GN, so it needs -stdlib=libc++ here to match
+# the libc++ that LDFLAGS link
+out/Release/gn: CXXFLAGS+=-stdlib=libc++
 out/Release/gn:
 	./tools/gn/bootstrap/bootstrap.py --skip-generate-buildfiles -j$(njobs)
 
