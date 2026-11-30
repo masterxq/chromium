@@ -11,11 +11,10 @@
 #                        dependencies of the source tree and save it to
 #                        $W/toolchain.tar.zst
 #   restore              load the container image and unpack $W/state.tar.zst
-#   debian               copy debian/ of this checkout (without debian/patches,
-#                        which are applied already) into the restored tree
 #   incremental          load the container image, unpack $W/base.tar.zst and
-#                        bring that tree to the sources of this checkout (see
-#                        below)
+#                        sync it
+#   sync                 bring the build tree to the sources of this checkout
+#                        (see below)
 #   base                 pack the completed build tree into $W/base.tar.zst,
 #                        the container image into $W/toolchain.tar.zst and
 #                        describe both in $W/BASE
@@ -28,7 +27,8 @@
 # container the work directory is /b, so that paths stay the same in every
 # stage and ninja can continue where the previous stage stopped.
 #
-# An incremental build starts from the tree of a completed build (base). The
+# An incremental build starts from the tree of a completed build (base), a
+# resumed one from the tree of an interrupted build (state). The
 # sources of this checkout are prepared in a separate tree exactly as for a
 # full build (debian/ci/source.sh, quilt patches, configure step) and copied
 # over the base tree with rsync --checksum: unchanged files keep their old
@@ -92,17 +92,14 @@ restore)
 	src > /dev/null
 	df -h / | tail -1
 	;;
-debian)
-	s=$(src)
-	cd "$(dirname "$0")/.."
-	tar -cf - --exclude=./patches . | tar -C "$W/$s/debian" -xf -
-	echo "debian/ of $(git rev-parse --short HEAD 2>/dev/null || echo HEAD) copied into $s" >&2
-	;;
 incremental)
 	zstd -q -d -c "$W/toolchain.tar.zst" | docker load -q
 	zstd -q -d -c "$W/base.tar.zst" | tar -C "$W" -xf -
 	rm -f "$W/base.tar.zst" "$W/build.log"
 	cat "$W/BASE" >&2
+	exec "$0" sync
+	;;
+sync)
 	old=$(src)
 	mkdir -p "$W/new"
 	"$(dirname "$0")/source.sh" "$W/new" > /dev/null

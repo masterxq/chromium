@@ -7,7 +7,7 @@
 # (the tree of the last completed build, kept 90 days) and rebuilds only
 # what changed. The packages are the artifact chromium_<version>_arm64 of
 # the stage that completes the build. A run started with resume_run
-# continues the build tree of a failed run after a fix to debian/.
+# continues the build tree of a failed run after a fix.
 name: deb
 
 on:
@@ -19,8 +19,8 @@ on:
     inputs:
       resume_run:
         description: >-
-          ID of an earlier run whose build tree to continue (only debian/
-          may have changed since, debian/patches excluded)
+          ID of an earlier run whose interrupted build tree to continue,
+          brought to the sources of this commit
         type: string
         default: ''
       base:

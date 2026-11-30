@@ -6,7 +6,7 @@
 #                what changed is rebuilt
 #   full         a fresh source tree and build container
 #   resume       the build tree and container of an interrupted earlier run
-#                (resume_run), with debian/ of this commit
+#                (resume_run), brought to the sources of this commit
 # Every stage builds until shortly before the job limit and hands the build
 # tree on as the artifact "state". The stage that completes the build
 # uploads the packages and the new "base".
@@ -119,9 +119,9 @@ jobs:
       - name: Restore
         if: steps.mode.outputs.mode == 'continue' || steps.mode.outputs.mode == 'resume'
         run: debian/ci/stage.sh restore
-      - name: Update packaging
+      - name: Update tree
         if: steps.mode.outputs.mode == 'resume'
-        run: debian/ci/stage.sh debian
+        run: debian/ci/stage.sh sync
       - name: Update base tree
         if: steps.mode.outputs.mode == 'incremental'
         run: debian/ci/stage.sh incremental
