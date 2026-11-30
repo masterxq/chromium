@@ -255,7 +255,7 @@ set_up_esbuild:
 override_dh_auto_configure: debian/stamp-configure
 
 # a build that was interrupted resumes with "dpkg-buildpackage -nc"
-debian/stamp-configure: test_armhf_neon
+debian/stamp-configure: | test_armhf_neon
 	test -n '$(DEB_HOST_ARCH)'
 	# use system tsc
 	cd third_party/node/node_modules/typescript \

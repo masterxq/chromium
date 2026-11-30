@@ -4,7 +4,8 @@
 # build needs about 13 hours on the 4-core runners, so it runs as a chain
 # of stages (deb-stage.yml); a stage starts only when the previous one ran
 # out of time. The packages are the artifact chromium_<version>_arm64 of
-# the stage that completes the build.
+# the stage that completes the build. A run started with resume_run
+# continues the build tree of a failed run after a fix to debian/.
 name: deb
 
 on:
@@ -13,9 +14,17 @@ on:
     paths-ignore:
       - 'README.md'
   workflow_dispatch:
+    inputs:
+      resume_run:
+        description: >-
+          ID of an earlier run whose build tree to continue (only debian/
+          may have changed since, debian/patches excluded)
+        type: string
+        default: ''
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: deb-${{ github.ref }}
@@ -26,6 +35,7 @@ jobs:
     uses: ./.github/workflows/deb-stage.yml
     with:
       stage: 1
+      resume_run: ${{ inputs.resume_run || '' }}
   stage2:
     needs: stage1
     if: needs.stage1.outputs.done == 'false'

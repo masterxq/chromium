@@ -11,6 +11,8 @@
 #                        dependencies of the source tree and save it to
 #                        $W/toolchain.tar.zst
 #   restore              load the container image and unpack $W/state.tar.zst
+#   debian               copy debian/ of this checkout (without debian/patches,
+#                        which are applied already) into the restored tree
 #   build DEADLINE       run dpkg-buildpackage until the epoch DEADLINE; print
 #                        done=true or done=false for $GITHUB_OUTPUT
 #   save                 pack the build tree into $W/state.tar.zst
@@ -72,6 +74,12 @@ restore)
 	rm -f "$W/state.tar.zst"
 	src > /dev/null
 	df -h / | tail -1
+	;;
+debian)
+	s=$(src)
+	cd "$(dirname "$0")/.."
+	tar -cf - --exclude=./patches . | tar -C "$W/$s/debian" -xf -
+	echo "debian/ of $(git rev-parse --short HEAD 2>/dev/null || echo HEAD) copied into $s" >&2
 	;;
 build)
 	deadline=${2:?deadline}

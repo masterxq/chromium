@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # One stage of the Debian package build (debian/ci/stage.sh). Stage 1
-# prepares the source tree and the build container; every stage builds
+# prepares the source tree and the build container, or with resume_run
+# takes both from an earlier run and updates debian/; every stage builds
 # until shortly before the job limit and hands the build tree on as the
 # artifact "state", or uploads the packages when the build is complete.
 name: deb-stage
@@ -11,12 +12,16 @@ on:
       stage:
         type: number
         required: true
+      resume_run:
+        type: string
+        default: ''
     outputs:
       done:
         value: ${{ jobs.build.outputs.done }}
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -26,9 +31,9 @@ jobs:
       done: ${{ steps.build.outputs.done }}
     steps:
       - name: Deadline
-        # 355 min job limit: build until 320 min, then pack and upload
+        # 355 min job limit: build until 335 min, then pack and upload
         run: |
-          echo "DEADLINE=$(( $(date +%s) + 320 * 60 ))" >> "$GITHUB_ENV"
+          echo "DEADLINE=$(( $(date +%s) + 335 * 60 ))" >> "$GITHUB_ENV"
           echo "W=$RUNNER_TEMP/b" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
@@ -41,11 +46,18 @@ jobs:
           mkdir -p "$W"
           debian/ci/stage.sh prepare
       - name: Source tree
-        if: inputs.stage == 1
+        if: inputs.stage == 1 && inputs.resume_run == ''
         run: debian/ci/source.sh "$W"
       - name: Build container
-        if: inputs.stage == 1
+        if: inputs.stage == 1 && inputs.resume_run == ''
         run: debian/ci/stage.sh toolchain
+      - uses: actions/download-artifact@v8
+        if: inputs.stage > 1 || inputs.resume_run != ''
+        with:
+          name: toolchain
+          path: ${{ env.W }}
+          run-id: ${{ inputs.stage == 1 && inputs.resume_run || github.run_id }}
+          github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         if: inputs.stage == 1
         with:
@@ -55,18 +67,18 @@ jobs:
           retention-days: 3
           if-no-files-found: error
       - uses: actions/download-artifact@v8
-        if: inputs.stage > 1
-        with:
-          name: toolchain
-          path: ${{ env.W }}
-      - uses: actions/download-artifact@v8
-        if: inputs.stage > 1
+        if: inputs.stage > 1 || inputs.resume_run != ''
         with:
           name: state
           path: ${{ env.W }}
+          run-id: ${{ inputs.stage == 1 && inputs.resume_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Restore
-        if: inputs.stage > 1
+        if: inputs.stage > 1 || inputs.resume_run != ''
         run: debian/ci/stage.sh restore
+      - name: Update packaging
+        if: inputs.stage == 1 && inputs.resume_run != ''
+        run: debian/ci/stage.sh debian
       - name: Build
         id: build
         run: |
