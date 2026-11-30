@@ -19,7 +19,9 @@
 #                        the container image into $W/toolchain.tar.zst and
 #                        describe both in $W/BASE
 #   build DEADLINE       run dpkg-buildpackage until the epoch DEADLINE; print
-#                        done=true or done=false for $GITHUB_OUTPUT
+#                        done=true or done=false for $GITHUB_OUTPUT, and
+#                        failed=true if the build failed (the tree is still
+#                        packed, so that a fixed run can resume it)
 #   save                 pack the build tree into $W/state.tar.zst
 #
 # W is the work directory ($RUNNER_TEMP/b by default); the source tree is
@@ -156,7 +158,10 @@ exit $rc' >&2
 	case $rc in
 	0)  echo done=true ;;
 	124) echo done=false ;;
-	*)  tail -150 "$W/build.log" >&2; fail "dpkg-buildpackage failed ($rc)" ;;
+	*)  tail -150 "$W/build.log" >&2
+	    echo "stage.sh: dpkg-buildpackage failed ($rc), the tree is kept for a resumed run" >&2
+	    echo done=false
+	    echo failed=true ;;
 	esac
 	;;
 save)

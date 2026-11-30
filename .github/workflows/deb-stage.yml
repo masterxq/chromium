@@ -143,6 +143,11 @@ jobs:
           retention-days: 3
           overwrite: true
           if-no-files-found: error
+      - name: Fail after a failed build
+        if: steps.build.outputs.failed == 'true'
+        run: |
+          echo "the build failed; state of this run can be resumed with resume_run=$GITHUB_RUN_ID" >&2
+          exit 1
       - name: Packages
         id: debs
         if: steps.build.outputs.done == 'true'
