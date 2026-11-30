@@ -2,6 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+import("//build/config/c++/c++.gni")
 import("//build/config/cast.gni")
 import("//build/config/linux/pkg_config.gni")
 import("//build/config/sysroot.gni")
@@ -20,7 +21,13 @@ config("qt_internal_config") {
 
   # It's OK to depend on the system libstdc++ since it's a dependency of QT, so
   # it will get loaded into the process anyway.
-  libs = [ "stdc++" ]
+  if (use_system_libcxx) {
+    # With -stdlib=libc++ in the link flags, clang replaces -lstdc++ by the
+    # libc++ it links, so name the library file instead.
+    libs = [ ":libstdc++.so.6" ]
+  } else {
+    libs = [ "stdc++" ]
+  }
 
   configs = [
     "//build/config/linux:runtime_library",
