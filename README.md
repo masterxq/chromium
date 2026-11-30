@@ -23,7 +23,8 @@ On top of the upstream tag the branch carries:
 
 The packages are built by the workflow `deb` (`.github/workflows`) on
 GitHub's arm64 runners in several consecutive jobs; the last one uploads the
-packages as the artifact `chromium_<version>_arm64`. `debian/ci/source.sh`
+packages as the artifact `chromium_<version>_arm64` and the build tree as
+`base`, from which the next build only rebuilds what changed. `debian/ci/source.sh`
 prepares the same source tree locally: the release tarball of
 chromium-linux-tarballs without the files Debian excludes, plus the diff of
 this branch against the upstream tag.

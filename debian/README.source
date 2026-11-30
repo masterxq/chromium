@@ -11,7 +11,9 @@ chromium-linux-tarballs (checksum in debian/ci/tarball.sha256) without the
 Files-Excluded of debian/copyright, plus the diff of the branch against the
 upstream tag. debian/ci/stage.sh and .github/workflows/deb*.yml build it in
 several consecutive jobs; dpkg-buildpackage -b -nc resumes an interrupted
-build in the same tree.
+build in the same tree. A completed build leaves its tree as the artifact
+"base", and the next build copies its sources over that tree (rsync
+--checksum, see debian/ci/stage.sh), so that only changes are rebuilt.
 
 
 List all of the flags that can be passed to gn

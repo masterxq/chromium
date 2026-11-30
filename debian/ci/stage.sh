@@ -13,6 +13,12 @@
 #   restore              load the container image and unpack $W/state.tar.zst
 #   debian               copy debian/ of this checkout (without debian/patches,
 #                        which are applied already) into the restored tree
+#   incremental          load the container image, unpack $W/base.tar.zst and
+#                        bring that tree to the sources of this checkout (see
+#                        below)
+#   base                 pack the completed build tree into $W/base.tar.zst,
+#                        the container image into $W/toolchain.tar.zst and
+#                        describe both in $W/BASE
 #   build DEADLINE       run dpkg-buildpackage until the epoch DEADLINE; print
 #                        done=true or done=false for $GITHUB_OUTPUT
 #   save                 pack the build tree into $W/state.tar.zst
@@ -21,6 +27,17 @@
 # $W/chromium-<version>, created by debian/ci/source.sh $W. Inside the
 # container the work directory is /b, so that paths stay the same in every
 # stage and ninja can continue where the previous stage stopped.
+#
+# An incremental build starts from the tree of a completed build (base). The
+# sources of this checkout are prepared in a separate tree exactly as for a
+# full build (debian/ci/source.sh, quilt patches, configure step) and copied
+# over the base tree with rsync --checksum: unchanged files keep their old
+# times, changed and new files get the current time, files that are gone are
+# deleted, out/ is kept. ninja then rebuilds only what depends on changes, and
+# the ThinLTO cache in out/ shortens the final link. A new upstream version
+# works the same way and reuses whatever did not change. The base container
+# is kept as well; a new toolchain needs a full build (base=none), since
+# objects of different compilers, Rust in particular, do not mix.
 set -euo pipefail
 W=${W:-${RUNNER_TEMP:-/tmp}/b}
 IMAGE=chromium-build
@@ -80,6 +97,43 @@ debian)
 	cd "$(dirname "$0")/.."
 	tar -cf - --exclude=./patches . | tar -C "$W/$s/debian" -xf -
 	echo "debian/ of $(git rev-parse --short HEAD 2>/dev/null || echo HEAD) copied into $s" >&2
+	;;
+incremental)
+	zstd -q -d -c "$W/toolchain.tar.zst" | docker load -q
+	zstd -q -d -c "$W/base.tar.zst" | tar -C "$W" -xf -
+	rm -f "$W/base.tar.zst" "$W/build.log"
+	cat "$W/BASE" >&2
+	old=$(src)
+	mkdir -p "$W/new"
+	"$(dirname "$0")/source.sh" "$W/new" > /dev/null
+	set -- "$W"/new/chromium-*/debian/rules
+	s=$(basename "$(dirname "$(dirname "$1")")")
+	# quilt patches and configure step in the new tree, so that the files
+	# they generate compare equal with those of the base tree
+	mkdir -p "$W/home"
+	docker run --rm --user "$(id -u):$(id -g)" -e HOME=/b/home -v "$W:/b" -w "/b/new/$s" "$IMAGE" sh -c '
+set -e
+dpkg-source --before-build . > /dev/null
+debian/rules debian/stamp-configure > /b/configure.log 2>&1 || { tail -40 /b/configure.log; exit 1; }'
+	[ "$old" = "$s" ] || mv "$W/$old" "$W/$s"
+	rsync -rlpc --delete --exclude=/out/ --stats "$W/new/$s/" "$W/$s/" \
+		| grep -E '^(Number of (regular )?files transferred|Number of deleted files)' >&2
+	rm -rf "$W/new" "$W/configure.log"
+	df -h / | tail -1
+	;;
+base)
+	s=$(src)
+	rm -f "$W/base.tar.zst" "$W/toolchain.tar.zst"
+	tar -C "$W" -cf - "$s" | zstd -q -T0 -3 -o "$W/base.tar.zst"
+	docker save "$IMAGE" | zstd -q -T0 -3 -o "$W/toolchain.tar.zst"
+	{
+		echo "tree=$s"
+		echo "version=$(sed -n '1s/^chromium (\([^)]*\)).*/\1/p' "$W/$s/debian/changelog")"
+		echo "commit=$(git -C "$(dirname "$0")" rev-parse HEAD 2>/dev/null || echo unknown)"
+		echo "date=$(date -u +%Y-%m-%dT%H:%MZ)"
+	} > "$W/BASE"
+	cat "$W/BASE"
+	ls -la "$W/base.tar.zst" "$W/toolchain.tar.zst"
 	;;
 build)
 	deadline=${2:?deadline}

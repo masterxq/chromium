@@ -1,9 +1,15 @@
 # SPDX-License-Identifier: BSD-3-Clause
-# One stage of the Debian package build (debian/ci/stage.sh). Stage 1
-# prepares the source tree and the build container, or with resume_run
-# takes both from an earlier run and updates debian/; every stage builds
-# until shortly before the job limit and hands the build tree on as the
-# artifact "state", or uploads the packages when the build is complete.
+# One stage of the Debian package build (debian/ci/stage.sh). Stage 1 sets
+# up the build tree in one of three ways:
+#   incremental  the build tree of the newest artifact "base" (a complete
+#                earlier build) brought to the sources of this commit; only
+#                what changed is rebuilt
+#   full         a fresh source tree and build container
+#   resume       the build tree and container of an interrupted earlier run
+#                (resume_run), with debian/ of this commit
+# Every stage builds until shortly before the job limit and hands the build
+# tree on as the artifact "state". The stage that completes the build
+# uploads the packages and the new "base".
 name: deb-stage
 
 on:
@@ -13,6 +19,9 @@ on:
         type: number
         required: true
       resume_run:
+        type: string
+        default: ''
+      base:
         type: string
         default: ''
     outputs:
@@ -29,11 +38,13 @@ jobs:
     timeout-minutes: 355
     outputs:
       done: ${{ steps.build.outputs.done }}
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Deadline
-        # 355 min job limit: build until 335 min, then pack and upload
+        # 355 min job limit: build until 325 min, then pack and upload
         run: |
-          echo "DEADLINE=$(( $(date +%s) + 335 * 60 ))" >> "$GITHUB_ENV"
+          echo "DEADLINE=$(( $(date +%s) + 325 * 60 ))" >> "$GITHUB_ENV"
           echo "W=$RUNNER_TEMP/b" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with:
@@ -41,22 +52,61 @@ jobs:
           filter: blob:none
           sparse-checkout: debian
           persist-credentials: false
+      - name: Mode
+        id: mode
+        env:
+          STAGE: ${{ inputs.stage }}
+          RESUME_RUN: ${{ inputs.resume_run }}
+          BASE: ${{ inputs.base }}
+        run: |
+          if [ "$STAGE" != 1 ]; then
+            echo "mode=continue" >> "$GITHUB_OUTPUT"; echo "run=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
+          elif [ -n "$RESUME_RUN" ]; then
+            echo "mode=resume" >> "$GITHUB_OUTPUT"; echo "run=$RESUME_RUN" >> "$GITHUB_OUTPUT"
+          else
+            case $BASE in
+            none) run= ;;
+            '') run=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=base&per_page=20" \
+                  --jq '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty') ;;
+            *) run=$BASE ;;
+            esac
+            if [ -n "$run" ]; then
+              echo "mode=incremental" >> "$GITHUB_OUTPUT"; echo "run=$run" >> "$GITHUB_OUTPUT"
+            else
+              echo "mode=full" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          cat "$GITHUB_OUTPUT"
       - name: Prepare runner
         run: |
           mkdir -p "$W"
           debian/ci/stage.sh prepare
       - name: Source tree
-        if: inputs.stage == 1 && inputs.resume_run == ''
+        if: steps.mode.outputs.mode == 'full'
         run: debian/ci/source.sh "$W"
       - name: Build container
-        if: inputs.stage == 1 && inputs.resume_run == ''
+        if: steps.mode.outputs.mode == 'full'
         run: debian/ci/stage.sh toolchain
       - uses: actions/download-artifact@v8
-        if: inputs.stage > 1 || inputs.resume_run != ''
+        if: steps.mode.outputs.mode == 'continue' || steps.mode.outputs.mode == 'resume'
         with:
           name: toolchain
           path: ${{ env.W }}
-          run-id: ${{ inputs.stage == 1 && inputs.resume_run || github.run_id }}
+          run-id: ${{ steps.mode.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: steps.mode.outputs.mode == 'continue' || steps.mode.outputs.mode == 'resume'
+        with:
+          name: state
+          path: ${{ env.W }}
+          run-id: ${{ steps.mode.outputs.run }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: steps.mode.outputs.mode == 'incremental'
+        with:
+          name: base
+          path: ${{ env.W }}
+          run-id: ${{ steps.mode.outputs.run }}
           github-token: ${{ github.token }}
       - uses: actions/upload-artifact@v7
         if: inputs.stage == 1
@@ -66,19 +116,15 @@ jobs:
           compression-level: 0
           retention-days: 3
           if-no-files-found: error
-      - uses: actions/download-artifact@v8
-        if: inputs.stage > 1 || inputs.resume_run != ''
-        with:
-          name: state
-          path: ${{ env.W }}
-          run-id: ${{ inputs.stage == 1 && inputs.resume_run || github.run_id }}
-          github-token: ${{ github.token }}
       - name: Restore
-        if: inputs.stage > 1 || inputs.resume_run != ''
+        if: steps.mode.outputs.mode == 'continue' || steps.mode.outputs.mode == 'resume'
         run: debian/ci/stage.sh restore
       - name: Update packaging
-        if: inputs.stage == 1 && inputs.resume_run != ''
+        if: steps.mode.outputs.mode == 'resume'
         run: debian/ci/stage.sh debian
+      - name: Update base tree
+        if: steps.mode.outputs.mode == 'incremental'
+        run: debian/ci/stage.sh incremental
       - name: Build
         id: build
         run: |
@@ -116,6 +162,22 @@ jobs:
           path: ${{ env.W }}/debs/
           compression-level: 0
           retention-days: 30
+          if-no-files-found: error
+      - name: Pack base
+        if: steps.build.outputs.done == 'true'
+        run: |
+          rm -rf "$W/debs"
+          debian/ci/stage.sh base
+      - uses: actions/upload-artifact@v7
+        if: steps.build.outputs.done == 'true'
+        with:
+          name: base
+          path: |
+            ${{ env.W }}/base.tar.zst
+            ${{ env.W }}/toolchain.tar.zst
+            ${{ env.W }}/BASE
+          compression-level: 0
+          retention-days: 90
           if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: failure()
