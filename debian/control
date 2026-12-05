@@ -2,8 +2,8 @@ Source: chromium
 Section: web
 Priority: optional
 Maintainer: masterxq <masterxq@users.noreply.github.com>
-Vcs-Git: https://github.com/masterxq/chromium.git -b moblix-156
-Vcs-Browser: https://github.com/masterxq/chromium/tree/moblix-156
+Vcs-Git: https://github.com/masterxq/chromium.git -b tuxling-156
+Vcs-Browser: https://github.com/masterxq/chromium/tree/tuxling-156
 Homepage: http://www.chromium.org/Home
 Standards-Version: 4.5.0
 Rules-Requires-Root: no

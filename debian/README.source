@@ -1,7 +1,7 @@
 Source of this package
 ======================
 
-The source is the branch moblix-156 of https://github.com/masterxq/chromium,
+The source is the branch tuxling-156 of https://github.com/masterxq/chromium,
 a fork of chromium/chromium. The Debian patches for files of chromium/src are
 commits on that branch; debian/patches only holds the hunks for DEPS
 subprojects (v8, third_party/...), which are separate repositories upstream.

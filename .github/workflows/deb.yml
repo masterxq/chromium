@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: BSD-3-Clause
 # The Debian packages for arm64 (chromium, chromium-common, chromium-l10n,
-# chromium-sandbox), built on every push to moblix-156 and on request.
+# chromium-sandbox), built on every push to tuxling-156 and on request.
 # A full build needs about 11 hours on the 4-core runners, so it runs as a
 # chain of stages (deb-stage.yml); a stage starts only when the previous one
 # ran out of time. Normally stage 1 starts from the newest artifact "base"
@@ -12,7 +12,7 @@ name: deb
 
 on:
   push:
-    branches: [moblix-156]
+    branches: [tuxling-156]
     paths-ignore:
       - 'README.md'
   workflow_dispatch:

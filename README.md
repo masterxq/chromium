@@ -1,6 +1,6 @@
 # Chromium for Plasma Mobile
 
-The branch `moblix-156` of this fork is Chromium 156.0.8078.114 with the
+The branch `tuxling-156` of this fork is Chromium 156.0.8078.114 with the
 Debian packaging, built into arm64 Debian packages for Linux phones that run
 Plasma Mobile on Debian testing (Mobian). The packages `chromium`,
 `chromium-common`, `chromium-l10n` and `chromium-sandbox` replace those of
